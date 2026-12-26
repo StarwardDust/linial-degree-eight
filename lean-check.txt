@@ -1,0 +1,115 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+Lean options: -t 0 -DwarningAsError=true
+Checking Basic
+  exit=0 elapsed=0.21s
+Checking Enum
+  exit=0 elapsed=0.26s
+Checking Ring
+  exit=0 elapsed=0.55s
+Checking Layout
+  exit=0 elapsed=0.22s
+Checking Cuts
+  exit=0 elapsed=0.24s
+Checking Hitting
+  exit=0 elapsed=0.25s
+Checking Trees
+  exit=0 elapsed=0.31s
+Checking Degree
+  exit=0 elapsed=0.33s
+Checking Glue
+  exit=0 elapsed=0.27s
+Checking Cert
+  exit=0 elapsed=0.29s
+Checking FamilyA
+  exit=0 elapsed=5.92s
+Checking FamilyB
+  exit=0 elapsed=3.61s
+Checking Assembly
+  exit=0 elapsed=0.35s
+Checking Linial8
+'Linial.family_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linial.family_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linial.unbounded_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Linial.not_linial_eight' depends on axioms: [propext, Classical.choice, Quot.sound]
+  exit=0 elapsed=0.43s
+Checking original targets, k=2 and the leaf definition
+Linial.family_A (k : Nat) (hk : 2 ≤ k) :
+  GraphData (verts blockA k) (Adj blockA) ∧
+    (verts blockA k).length = 40 * k ∧
+      (∀ (x : Fin k × Fin blockA.m),
+          degree (verts blockA k) (Adj blockA) x = 8 ∨ degree (verts blockA k) (Adj blockA) x = 9) ∧
+        (∃ x, degree (verts blockA k) (Adj blockA) x = 8) ∧ ExactLeaves (verts blockA k) (Adj blockA) (26 * k + 2)
+Linial.family_B (k : Nat) (hk : 2 ≤ k) :
+  GraphData (verts blockB k) (Adj blockB) ∧
+    (verts blockB k).length = 35 * k ∧
+      (∀ (x : Fin k × Fin blockB.m), degree (verts blockB k) (Adj blockB) x = 8) ∧
+        ExactLeaves (verts blockB k) (Adj blockB) (23 * k + 2)
+Linial.unbounded_deficit (D N : Nat) :
+  ∃ V L E,
+    GraphData L E ∧
+      N ≤ L.length ∧
+        9 ≤ L.length ∧
+          (∀ (x : V), degree L E x = 8) ∧
+            (∃ T, SpanningTree E T) ∧ ∀ (T : V → V → Prop), SpanningTree E T → 3 * leafCount L T + D < 2 * L.length
+Linial.not_linial_eight : ¬LinialEight
+def Linial.GraphData : {V : Type} → List V → (V → V → Prop) → Prop :=
+fun {V} L E => L.Nodup ∧ (∀ (x : V), x ∈ L) ∧ (∀ (x y : V), E x y → E y x) ∧ (∀ (x : V), ¬E x x) ∧ Conn E fun x => true
+def Linial.Conn : {V : Type} → (V → V → Prop) → (V → Bool) → Prop :=
+fun {V} E C =>
+  ∀ (S : V → Prop),
+    (∃ x, C x = true ∧ S x) → (∃ x, C x = true ∧ ¬S x) → ∃ x y, C x = true ∧ C y = true ∧ E x y ∧ S x ∧ ¬S y
+def Linial.enumV : {V : Type} → {k : Nat} → List V → List (Fin k × V) :=
+fun {V} {k} L => List.flatMap (fun i => List.map (fun x => (i, x)) L) (List.finRange k)
+@[reducible] def Linial.verts : (B : Block) → (k : Nat) → List (Fin k × Fin B.m) :=
+fun B k => enumV (List.finRange B.m)
+def Linial.Adj : (B : Block) → {k : Nat} → Fin k × Fin B.m → Fin k × Fin B.m → Prop :=
+fun B {k} x y =>
+  x.fst = y.fst ∧ B.edge x.snd y.snd = true ∨
+    x.snd = B.v ∧ y.snd = B.u ∧ nxt x.fst = y.fst ∨ x.snd = B.u ∧ y.snd = B.v ∧ nxt y.fst = x.fst
+def Linial.degree : {V : Type} → List V → (V → V → Prop) → V → Nat :=
+fun {V} L E x => cnt L fun y => decide (E x y)
+def Linial.SpanningTree : {V : Type} → (V → V → Prop) → (V → V → Prop) → Prop :=
+fun {V} E T =>
+  (∀ (x y : V), T x y → E x y) ∧
+    (∀ (x y : V), T x y → T y x) ∧
+      (Conn T fun x => true) ∧
+        ∀ (F : V → V → Prop),
+          (∀ (x y : V), F x y → T x y) →
+            (∀ (x y : V), F x y → F y x) → (Conn F fun x => true) → ∀ (x y : V), T x y → F x y
+def Linial.IsLeaf : {V : Type} → (V → V → Prop) → V → Prop :=
+fun {V} T x => ∃ y, T x y ∧ ∀ (z : V), T x z → z = y
+def Linial.leafCount : {V : Type} → List V → (V → V → Prop) → Nat :=
+fun {V} L T => cnt L (indicator (IsLeaf T))
+def Linial.ExactLeaves : {V : Type} → List V → (V → V → Prop) → Nat → Prop :=
+fun {V} L E l =>
+  (∀ (T : V → V → Prop), SpanningTree E T → leafCount L T ≤ l) ∧ ∃ T, SpanningTree E T ∧ leafCount L T = l
+def Linial.LinialEight : Prop :=
+∃ D,
+  ∀ (V : Type) (L : List V) (E : V → V → Prop),
+    GraphData L E →
+      9 ≤ L.length → (∀ (x : V), 8 ≤ degree L E x) → ∃ T, SpanningTree E T ∧ 2 * L.length ≤ 3 * leafCount L T + D
+  exit=0 elapsed=0.24s
+Checking kernel replay and axiom allowlist
+  Basic: 3 new logical declarations
+  Enum: 20 new logical declarations
+  Ring: 63 new logical declarations
+  Layout: 21 new logical declarations
+  Cuts: 15 new logical declarations
+  Hitting: identical repeated theorem Linial.cnt.eq_1
+  Hitting: 13 new logical declarations
+  Trees: identical repeated theorem Linial.cnt.eq_1
+  Trees: 30 new logical declarations
+  Degree: 8 new logical declarations
+  Glue: 6 new logical declarations
+  Cert: 30 new logical declarations
+  FamilyA: 43 new logical declarations
+  FamilyB: 43 new logical declarations
+  Assembly: 18 new logical declarations
+  Linial8: 17 new logical declarations
+Kernel replay passed for 330 logical declarations. Axiom union: #[propext, Quot.sound, Classical.choice]
+  Linial.family_A: #[propext, Quot.sound, Classical.choice]
+  Linial.family_B: #[propext, Quot.sound, Classical.choice]
+  Linial.unbounded_deficit: #[Classical.choice, propext, Quot.sound]
+  Linial.not_linial_eight: #[Classical.choice, propext, Quot.sound]
+  exit=0 elapsed=10.12s
+All modules, target checks, kernel replay and axiom checks passed.

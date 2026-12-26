@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\gcon}{\gamma_{\mathrm c}}
+\newcommand{\maxleaf}{L_{\max}}
+\title{Counterexamples to Linial's spanning tree conjecture\\at minimum degree eight}
+\author{YuWen LI}
+\date{Preprint --- 26 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For every integer $k\ge2$ we construct connected graphs of minimum degree eight on $40k$ vertices
+whose maximum number of leaves in a spanning tree is exactly $26k+2$.
+A second construction gives $8$-regular graphs on $35k$ vertices with
+exactly $23k+2$ leaves in an optimal spanning tree. For any fixed additive constant,
+both families violate Linial's proposed bound for all sufficiently large $k$.
+\end{abstract}
+
+\section{The bound and the constructions}
+
+All graphs are finite, simple and undirected. Write $\maxleaf(G)$ for the
+maximum number of leaves in a spanning tree of a connected graph $G$.
+Linial's conjecture, as recorded by Kleitman and West
+\cite[p.~99]{KW}, asks, for each integer $\delta\ge 3$, for a constant
+$c_\delta$ such that every
+connected graph $G$ of order $n$ and minimum degree at least $\delta$
+satisfies
+\[
+  \maxleaf(G)\ge \frac{\delta-2}{\delta+1}n+c_\delta.
+\]
+Luong \cite{Luong} gives counterexamples for every $\delta\ge9$.
+We adapt the use of blocks linked through designated vertices and
+rooted attachments from \cite[Sections 2, 4 and 5, and Remark 8]{Luong}.
+Each of our blocks contains two roots that must both reach the rest
+of the graph through a small central subgraph.
+
+A \emph{connected dominating set} is a nonempty vertex set $C$ inducing
+a connected subgraph such that each vertex outside $C$ has a neighbor
+in $C$. Write $\gcon(G)$ for its minimum size. For $n\ge3$,
+\begin{equation}\label{eq:leaves}
+  \maxleaf(G)=n-\gcon(G).
+\end{equation}
+Indeed, the nonleaves of any spanning tree form a connected dominating
+set. Conversely, take a spanning tree of $G[C]$ for a minimum such set
+and attach every remaining vertex by one edge to $C$. This gives at
+least $n-|C|$ leaves, and the first direction makes this count exact.
+
+\begin{theorem}\label{thm:main}
+For each integer $k\ge2$ there are connected graphs $A_k$ and $B_k$
+with the following parameters.
+\[
+\begin{array}{c|c|c|c|c}
+G & |V(G)| & \text{vertex degrees} & \gcon(G) & \maxleaf(G)\\ \hline
+A_k &40k&8,9&14k-2&26k+2\\
+B_k &35k&8&12k-2&23k+2
+\end{array}
+\]
+\end{theorem}
+
+\section{Two rooted graphs}
+
+For a rooted graph $H$ with root $r$, let $\gcon(H,r)$ denote the minimum
+size of a connected dominating set containing $r$. In $H_j$ for
+$j\in\{5,4\}$, the root is adjacent exactly to a clique
+$S=\{s_1,\ldots,s_j\}$. Write $D$ for the remaining vertices.
+We specify all edges involving $D$ below.
+
+\paragraph{The graph $H_5$.}
+For each two-element subset $P$ of $\{1,\ldots,5\}$ take one vertex
+$d_P$ in $D$. Join $d_P$ to $s_i$ precisely when $i\in P$, and join
+distinct $d_P,d_Q$ precisely when $P\cap Q\ne\varnothing$.
+The order is $1+5+10=16$. Each $s_i$ has degree $1+4+4=9$,
+each $d_P$ has degree $2+6=8$, and the root has degree five.
+
+\paragraph{The graph $H_4$.}
+Use the four partitions of $\{1,2,3,4\}$ listed with multiplicity below,
+where $ij$ denotes $\{i,j\}$.
+\[
+  12\mid34,\qquad 13\mid24,\qquad 14\mid23,\qquad 12\mid34.
+\]
+For each occurrence create a separate pair of vertices in $D$, one
+for each part. Join each vertex to the two $s_i$ indexed by its part.
+Inside $D$ take the complete graph on eight vertices with the four
+designated pair edges deleted. The order is $1+4+8=13$.
+Each $s_i$ has degree $1+3+4=8$, each vertex of $D$ has degree
+$2+6=8$, and the root has degree four.
+
+\begin{lemma}\label{lem:root}
+We have $\gcon(H_5,r)=5$ and $\gcon(H_4,r)=4$.
+\end{lemma}
+\begin{proof}
+In $H_5$ give $r$ the empty label set, $s_i$ the singleton $\{i\}$,
+and $d_P$ the label set $P$. Order any connected dominating set
+containing $r$ by growing a tree from $r$, so that every later vertex
+has an earlier neighbor. Each added vertex introduces at most one
+new label. In particular, an added $d_P$ shares a label with its
+earlier neighbor. If two labels were absent, the vertex indexed by
+that pair would lie outside the set and have no neighbor in it.
+At least four labels are therefore required. The root and any four
+vertices of $S$ suffice.
+
+In $H_4$ any connected dominating set containing $r$ meets $S$.
+If it had size at most three, we could enlarge it to size three while
+preserving connectivity and domination. If the two other vertices
+are $s_i,s_j$, a vertex of $D$ labeled by the complementary pair is
+undominated. If they are $s_i$ and $d\in D$, connectivity requires
+$s_i$ to be adjacent to $d$. Then the designated mate of $d$ is
+undominated. Finally, $r$ and any three vertices of $S$ suffice.
+\end{proof}
+
+\section{Cyclic assembly and exact counts}
+
+In both constructions a block has two vertices $u,v$ called portals,
+two triples $X=\{x_1,x_2,x_3\}$ and $Y=\{y_1,y_2,y_3\}$, and two
+disjoint rooted graphs with roots called $a$ and $b$. All these
+vertex sets are disjoint. The portals are adjacent to each other
+and to every vertex in $X\cup Y$. In a ring of $k$ copies of the
+block, add the edge from $v$ in copy $i$ to $u$ in copy $i+1$ for
+each $i$, with indices modulo $k$. These are the only edges between
+blocks. For $k=2$ the two interblock edges join the same two blocks
+but use four distinct endpoints. The remaining edges of each block are as follows.
+
+\paragraph{Construction of $A_k$.}
+Use two copies of $H_5$. Make $X\cup Y$ a clique and join $a$ to
+every vertex of $X$ and $b$ to every vertex of $Y$. The block has
+$8+2\cdot16=40$ vertices. Each portal has degree $1+6+1=8$.
+Each vertex in $X\cup Y$ has degree $5+2+1=8$, and each root has
+degree $5+3=8$. All remaining degrees follow from $H_5$.
+
+\paragraph{Construction of $B_k$.}
+Use two copies of $H_4$ and add one vertex $z$. On $X\cup Y\cup\{z\}$
+take the complete graph with edges $x_i y_i$ deleted for $1\le i\le3$.
+Join $a$ to $X\cup\{z\}$ and $b$ to $Y\cup\{z\}$. The block has
+$9+2\cdot13=35$ vertices. The portals still have degree eight.
+Each vertex of $X\cup Y$ has degree $5+2+1=8$, the degree of $z$
+is $6+2=8$, and both roots have degree $4+4=8$.
+Thus $B_k$ is $8$-regular. Both constructions are connected and simple.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Let $C$ be a connected dominating set in either graph. Each attached
+rooted graph contains a vertex of $C$ away from its root, since a
+vertex of $D$ can only be dominated from inside that attachment
+and is nonadjacent to its root.
+The root is the only exit and $C$ also
+meets every other attachment, so the root belongs to $C$.
+The restriction of $C$ to the attachment is connected, since every
+selected vertex in it has a path in $C$ to the root that stays in
+the attachment. This restriction dominates the attachment as well.
+Lemma~\ref{lem:root} therefore charges ten vertices per block in $A_k$
+and eight in $B_k$ for the two attachments.
+
+Every block meets $C$. Form a graph on the $k$ blocks, joining two
+whenever an edge between them has both endpoints in $C$. This graph
+is connected, since a path in $G[C]$ projects to a walk in it after
+consecutive repetitions are suppressed. Thus at least $k-1$ interblock
+edges have both endpoints in $C$. Their endpoints are pairwise distinct,
+requiring at least $2k-2$ portals.
+
+For each of the two roots, follow a path in $G[C]$ to another block.
+Each path reaches a selected portal in the starting block before leaving.
+In $A_k$ the path from $a$ must meet $X$ and the path from $b$ must meet $Y$.
+In $B_k$ the only vertex outside the attachments adjacent to both
+roots is $z$, which has no portal neighbor. Thus at least two vertices
+of $X\cup Y\cup\{z\}$ are needed there as well. Adding the disjoint
+contributions gives
+\[
+  \gcon(A_k)\ge 10k+2k+2k-2,\qquad
+  \gcon(B_k)\ge 8k+2k+2k-2.
+\]
+
+For equality, select the endpoints of all but one interblock edge,
+leaving a path through the blocks. At least one portal is selected in
+each block, and two selected portals in the same block are adjacent.
+In every attachment take the root and all but one vertex of $S$.
+In each block of $A_k$ also take $x_1,y_1$, and in each block of $B_k$
+take $x_1,z$. These choices connect both roots to the selected portals
+and dominate the remaining block vertices. They attain both lower
+bounds, and \eqref{eq:leaves} gives the asserted tree counts.
+\end{proof}
+
+In particular, the leading coefficients satisfy
+\[
+   \frac{26}{40}=\frac{13}{20}<\frac23,\qquad
+   \frac{23}{35}<\frac23.
+\]
+The differences $\maxleaf(G)-2|V(G)|/3$ are $2-2k/3$ for $A_k$ and
+$2-k/3$ for $B_k$. Both tend to $-\infty$, so no fixed $c_8$ can
+make Linial's bound hold, even for $8$-regular graphs.
+
+\paragraph{Formal verification.}
+The accompanying Lean 4.19.0 development proves both exact leaf counts
+using explicit adjacency tables. It also proves that, given any natural
+numbers $D,N$, there exists a connected simple $8$-regular graph of order
+$n\ge\max\{N,9\}$ in which every spanning tree has a leaf count $L$
+satisfying $3L+D<2n$. Indeed, take $k=D+N+7$ in $B_k$, so
+$2n-3\maxleaf(B_k)-D=N+1$. The formal statement uses natural numbers.
+For any real $c_8$, a natural number $D\ge\max\{0,-3c_8\}$ then gives
+$L<2n/3-D/3\le 2n/3+c_8$.
+
+\paragraph{Contributions and disclosure.}
+YuWen LI chose the degree-eight problem and requested
+formal verification. AI systems (ChatGPT and Codex) produced the
+constructions, arguments, manuscript, Lean development and checking
+scripts under human direction. Independent human peer review is pending.
+
+\begin{thebibliography}{9}
+\bibitem{KW}
+D.~J. Kleitman and D.~B. West,
+Spanning trees with many leaves,
+\emph{SIAM Journal on Discrete Mathematics} \textbf{4} (1991), 99--106.
+\href{https://doi.org/10.1137/0404010}{doi:10.1137/0404010}.
+
+\bibitem{Luong}
+A. Luong,
+Explicit counterexamples to Linial's conjecture for all $\delta\ge9$,
+preprint, 2026.
+\href{https://hexagonmath.org/pdf/2612.07341v2}{hexagon:2612.07341v2}.
+\end{thebibliography}
+\end{document}
